@@ -4,7 +4,7 @@ A mobile outfit check for dates and casual nights out. The goal: one occasion-sp
 
 ## Current status
 
-The first milestone is an interactive local preview: pick a bundled sample outfit or choose your own photo, select an occasion, and see a clearly labeled written example verdict. Bundled samples have specific example advice; personal photos are not analyzed or uploaded. There is no upload endpoint, live AI, or shoe comparison yet. Follow [issue #1](https://github.com/Suryakarthik-1/outfit-check/issues/1) for progress.
+The default is an interactive local preview: pick a bundled outfit or your own photo, select an occasion, and see a clearly labeled written example. Demo mode does not send personal photos. There is also an optional local-only OpenAI integration; it is not enabled by default or deployed. Shoe comparison is not implemented yet. Follow [issue #1](https://github.com/Suryakarthik-1/outfit-check/issues/1) for progress.
 
 ## Sample photo credits
 
@@ -27,6 +27,14 @@ npx playwright install chromium
 npm test
 npm run build
 ```
+
+## Try a live check locally
+
+1. Copy `.env.example` to `.env.local` and set `OPENAI_API_KEY` to a project API key. Never share the key or commit `.env.local`. The default model is `gpt-4.1-mini`.
+2. Run `npm run dev:live` and open <http://127.0.0.1:3000>. This dedicated launcher binds to IPv4 loopback only. Normal `npm run dev` and production builds leave live analysis disabled. To use a different port, run `npm run dev:live -- 3001`.
+3. Choose an image you have permission to submit. The **Live outfit check** appears below the demo action. Crop from the top if you want to leave your face out, inspect the exact crop, and consent before submitting. The original file and its metadata are not sent.
+
+The app uses the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/images-vision) with `store: false`. This is not Zero Data Retention: by default OpenAI may retain abuse monitoring logs for up to 30 days, subject to exceptions; see [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data). Check the project’s actual data-sharing and retention settings before testing with real photos. Do not bind live mode to a public interface or forward it through a proxy. A hosted pilot still needs private access, a deployment-level spend cap, and real-provider evaluation. The test suite uses simulated provider responses and does not require personal photos or a real key.
 
 ## Pilot scope
 

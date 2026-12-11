@@ -64,6 +64,13 @@ input[type="radio"] { margin: 0; accent-color: var(--accent); }
 .primary { width: 100%; min-height: 48px; margin-top: .95rem; justify-content: space-between; padding-inline: .9rem; background: var(--accent); border-color: var(--accent); color: white; }
 .primary:disabled { background: #ede3df; border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 .notice { margin: .5rem 0 0; }
+.live-panel { margin-top: 1.2rem; padding-top: 1.15rem; border-top: 1px solid var(--line); }
+.crop-control { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .2rem .6rem; font-size: .9rem; font-weight: 700; }
+.crop-control input { grid-column: 1 / -1; width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent); }
+.crop-preview { display: block; width: 100%; height: clamp(8rem, 45vw, 14rem); object-fit: contain; margin-top: .55rem; background: var(--tint); border-radius: .45rem; }
+.consent { display: flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .45rem; font-size: .9rem; }
+.consent input { accent-color: var(--accent); }
+.live-panel a { color: var(--accent); }
 .result { margin-top: 1rem; padding: .95rem; border-radius: .55rem; background: var(--tint); }
 .result h2 { margin-bottom: .35rem; }
 .eyebrow { color: var(--accent); font-size: .79rem; font-weight: 700; margin: 0 0 .45rem; }

@@ -1,4 +1,44 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
+
+test("shows the crop, asks for consent, and submits only the prepared pixels", async ({ page }) => {
+  const submissions: { consent: boolean; image: string; detail: string }[] = [];
+  await page.route("**/api/outfit-check", async (route) => {
+    submissions.push(route.request().postDataJSON());
+    await route.fulfill({ json: { verdict: "works", reason: "The overshirt suits a casual date.", change: null } });
+  });
+  await page.goto("/");
+  const buffer = await sharp({ create: { width: 100, height: 200, channels: 3, background: "#a16c40" } }).png().toBuffer();
+  await page.getByLabel("Choose photo", { exact: true }).setInputFiles({ name: "fixture.png", mimeType: "image/png", buffer });
+  await page.getByRole("slider", { name: "Crop from the top" }).fill("25");
+  const crop = page.getByRole("img", { name: "Photo crop that will be sent" });
+  await expect.poll(() => crop.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(150);
+  await page.getByLabel("Venue detail (optional)").fill("Coffee shop");
+  const button = page.getByRole("button", { name: "Analyze outfit with AI" });
+  await expect(button).toBeDisabled();
+  expect(submissions).toEqual([]);
+  await page.getByRole("checkbox", { name: "I agree to send this preview to OpenAI" }).check();
+  await button.click();
+  await expect(page.getByRole("heading", { name: "Works for the occasion" })).toBeVisible();
+  expect(submissions).toHaveLength(1);
+  expect(submissions[0]).toMatchObject({ consent: true, detail: "Coffee shop", image: await crop.getAttribute("src") });
+  await page.getByLabel("Venue detail (optional)").fill("Park");
+  await page.getByLabel("Venue detail (optional)").fill("Coffee shop");
+  await expect(page.getByRole("checkbox", { name: "I agree to send this preview to OpenAI" })).not.toBeChecked();
+  await expect(button).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "Works for the occasion" })).toHaveCount(0);
+  await expect.poll(() => crop.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(150);
+  const consent = page.getByRole("checkbox", { name: "I agree to send this preview to OpenAI" });
+  await consent.check();
+  const picker = page.getByLabel("Choose photo", { exact: true });
+  const other = await sharp({ create: { width: 80, height: 160, channels: 3, background: "#004466" } }).png().toBuffer();
+  await picker.setInputFiles({ name: "other.png", mimeType: "image/png", buffer: other });
+  await picker.setInputFiles({ name: "fixture.png", mimeType: "image/png", buffer });
+  await expect(crop).toBeVisible();
+  await expect(consent).not.toBeChecked();
+  await expect(button).toBeDisabled();
+  expect(submissions).toHaveLength(1);
+});
 
 test("walks through a photo preview and a labeled example verdict without an upload", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
