@@ -42,6 +42,22 @@ test("keeps the photo and occasion controls side by side on desktop without brea
   }
 });
 
+test("tries two bundled outfit examples without selecting or uploading a personal photo", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try overshirt and jeans" }).click();
+  const photo = page.getByRole("img", { name: "Olive overshirt, cuffed blue jeans, and tan boots" });
+  await expect(photo).toHaveJSProperty("complete", true);
+  expect(await photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "See example verdict" }).click();
+  await expect(page.getByText(/olive overshirt and tan boots/i)).toBeVisible();
+  await page.getByRole("button", { name: "Try tee and boots" }).click();
+  await expect(page.getByRole("img", { name: "White tee, denim shorts, and black boots" })).toBeVisible();
+  await expect(page.getByText(/olive overshirt and tan boots/i)).toHaveCount(0);
+  await page.getByLabel("Casual night out", { exact: true }).check();
+  await page.getByRole("button", { name: "See example verdict" }).click();
+  await expect(page.getByText(/black boots add structure/i)).toBeVisible();
+});
+
 test("removes the selected photo without asking for advice", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Choose photo", { exact: true }).setInputFiles({

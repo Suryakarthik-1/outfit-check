@@ -41,6 +41,14 @@ h2, legend { font: 400 clamp(1.25rem, 2.5vw, 1.6rem)/1.25 var(--display); margin
 .photo-actions, .occasions { display: flex; flex-wrap: wrap; gap: .55rem; }
 .photo-actions { margin-top: .65rem; }
 .photo-actions .picker { flex: 1 0 auto; }
+.samples { margin-top: 1rem; }
+.samples p { color: var(--muted); font-size: .85rem; margin-bottom: .4rem; }
+.sample-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sample-options .sample { flex: 1 1 8rem; justify-content: flex-start; text-align: left; font-size: .85rem; }
+.sample img { border-radius: .2rem; object-fit: cover; flex: 0 0 auto; }
+.sample[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); }
+.photo-credits { margin-top: .85rem; color: var(--muted); font-size: .8rem; }
+.photo-credits a { color: var(--accent); text-underline-offset: .15em; }
 
 .picker, .occasions label, button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .45rem; cursor: pointer; color: var(--ink); background: var(--surface); font: 700 .93rem/1.35 var(--body); }
 .occasions label { flex: 1 1 auto; justify-content: flex-start; padding-inline: .75rem; }
@@ -75,5 +83,5 @@ input[type="radio"] { margin: 0; accent-color: var(--accent); }
   @keyframes enter { from { opacity: 0; transform: translateY(5px); } }
 }
 @media (hover: hover) {
-  .picker:hover, .secondary:hover { border-color: var(--accent); }
+  .picker:hover, .secondary:hover, .sample:hover { border-color: var(--accent); }
 }

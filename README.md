@@ -4,7 +4,12 @@ A mobile outfit check for dates and casual nights out. The goal: one occasion-sp
 
 ## Current status
 
-The first milestone is an interactive local preview: choose a photo, select an occasion, and see a clearly labeled sample verdict. The sample changes with the occasion, not the photo or venue text. Images stay in browser memory, and there is no upload endpoint, live AI, or shoe comparison yet. Follow [issue #1](https://github.com/Suryakarthik-1/outfit-check/issues/1) for progress.
+The first milestone is an interactive local preview: pick a bundled sample outfit or choose your own photo, select an occasion, and see a clearly labeled written example verdict. Bundled samples have specific example advice; personal photos are not analyzed or uploaded. There is no upload endpoint, live AI, or shoe comparison yet. Follow [issue #1](https://github.com/Suryakarthik-1/outfit-check/issues/1) for progress.
+
+## Sample photo credits
+
+- [`overshirt.webp`](public/examples/overshirt.webp): [Man wearing green shirt-jacket, blue jeans and desert boots 01](https://commons.wikimedia.org/wiki/File:Man_wearing_green_shirt-jacket,_blue_jeans_and_desert_boots_01.jpg) by May Lee, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Cropped to remove the face, resized, and re-encoded. The derivative is under the same license.
+- [`boots.webp`](public/examples/boots.webp): [Brisbane, winter female street fashion in 2019; t-shirt, shorts and boots](https://commons.wikimedia.org/wiki/File:Brisbane,_winter_female_street_fashion_in_2019;_t-shirt,_shorts_and_boots.jpg) by Chris Olszewski, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized and re-encoded. The derivative is under the same license.
 
 ## Local development
 

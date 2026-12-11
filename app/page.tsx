@@ -7,9 +7,27 @@ const examples = {
   night: { title: "One change for a night out", reason: "In this example, bright trainers draw attention away from the darker outfit.", change: "Try a darker pair of shoes." },
 };
 
+const samples = [
+  {
+    label: "Overshirt and jeans",
+    src: "/examples/overshirt.webp",
+    alt: "Olive overshirt, cuffed blue jeans, and tan boots",
+    date: { title: "Works for a casual date", reason: "The olive overshirt and tan boots make the cuffed jeans feel put together without looking formal." },
+    night: { title: "Works for a relaxed night out", reason: "The lace-up boots make the jeans feel more deliberate than a pair of gym shoes would." },
+  },
+  {
+    label: "Tee and boots",
+    src: "/examples/boots.webp",
+    alt: "White tee, denim shorts, and black boots",
+    date: { title: "Works for a daytime date", reason: "The white tee and denim shorts suit a relaxed outdoor plan, and the black boots give the outfit a sharper finish." },
+    night: { title: "One change for a dressier venue", reason: "The black boots add structure, but the denim shorts still read daytime casual.", change: "Swap the shorts for straight-leg dark jeans." },
+  },
+] as const;
+
 export default function OutfitCheck() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [sample, setSample] = useState<(typeof samples)[number] | null>(null);
   const [occasion, setOccasion] = useState<keyof typeof examples>("date");
   const [detail, setDetail] = useState("");
   const [showResult, setShowResult] = useState(false);
@@ -24,25 +42,23 @@ export default function OutfitCheck() {
 
   function select(file: File | undefined) {
     if (!file) return;
-    setShowResult(false);
-    setPreview(null);
-    setPhoto(null);
+    clearPhoto();
     if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
       setError("Choose an image smaller than 10 MB.");
       return;
     }
-    setError("");
     setPhoto(file);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (preview) setShowResult(true);
+    if (imageSrc) setShowResult(true);
   }
 
   function clearPhoto() {
     setPhoto(null);
     setPreview(null);
+    setSample(null);
     setShowResult(false);
     setError("");
   }
@@ -53,7 +69,8 @@ export default function OutfitCheck() {
     setDetail("");
   }
 
-  const result = examples[occasion];
+  const imageSrc = sample?.src ?? preview;
+  const result = (sample ?? examples)[occasion];
 
   return (
     <main>
@@ -69,8 +86,8 @@ export default function OutfitCheck() {
       <form className="workspace" onSubmit={submit}>
         <section className="photo-panel" aria-labelledby="photo-title">
           <h2 id="photo-title"><span className="step-number">01</span> Your outfit</h2>
-          <div className={`viewfinder${preview ? " has-photo" : ""}`}>
-            {preview ? <img className="photo" src={preview} alt="Your selected outfit" onError={() => {
+          <div className={`viewfinder${imageSrc ? " has-photo" : ""}`}>
+            {imageSrc ? <img className="photo" src={imageSrc} alt={sample?.alt ?? "Your selected outfit"} onError={() => {
               clearPhoto();
               setError("This image couldn't be opened. Try a JPEG or PNG.");
             }} /> : <div className="photo-empty">
@@ -84,7 +101,18 @@ export default function OutfitCheck() {
           <div className="photo-actions">
             <label className="picker"><input className="visually-hidden" type="file" accept="image/*" onChange={(e) => { select(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />Choose photo</label>
             <label className="picker"><input className="visually-hidden" type="file" accept="image/*" capture="environment" onChange={(e) => { select(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />Use camera</label>
-            {preview && <button className="secondary" type="button" onClick={clearPhoto}>Remove photo</button>}
+            {imageSrc && <button className="secondary" type="button" onClick={clearPhoto}>Remove photo</button>}
+          </div>
+          <div className="samples" role="group" aria-labelledby="samples-title">
+            <p id="samples-title">Or try a sample outfit</p>
+            <div className="sample-options">
+              {samples.map((option) => <button className="sample" key={option.src} type="button"
+                aria-label={`Try ${option.label.toLowerCase()}`} aria-pressed={sample === option}
+                onClick={() => { clearPhoto(); setSample(option); }}>
+                <img src={option.src} alt="" width="36" height="46" />
+                {option.label}
+              </button>)}
+            </div>
           </div>
           {error && <p role="alert" className="error">{error}</p>}
         </section>
@@ -98,12 +126,12 @@ export default function OutfitCheck() {
             <label className="detail">Venue detail (optional)<input type="text" aria-describedby="venue-note" placeholder="e.g. coffee shop" maxLength={120} value={detail} onChange={(e) => { setDetail(e.target.value); setShowResult(false); }} /></label>
             <p id="venue-note" className="venue-note">Venue details don't affect the example verdict.</p>
           </fieldset>
-          <button className="primary" aria-describedby="preview-notice" disabled={!preview}>See example verdict <span aria-hidden="true">↗</span></button>
+          <button className="primary" aria-describedby="preview-notice" disabled={!imageSrc}>See example verdict <span aria-hidden="true">↗</span></button>
           <p className="notice" id="preview-notice">Sample advice only. Your photo stays on this device and is not analyzed.</p>
 
           <div aria-live="polite" aria-atomic="true">
             {showResult && <section className="result" aria-labelledby="result-title" data-enter>
-              <p className="eyebrow">Example only · Your photo was not analyzed</p>
+              <p className="eyebrow">{sample ? "Sample outfit · Written example, not AI analysis" : "Example only · Your photo was not analyzed"}</p>
               <h2 id="result-title">{result.title}</h2>
               <p>{result.reason}</p>
               {"change" in result && <p><strong>{result.change}</strong></p>}
@@ -112,6 +140,9 @@ export default function OutfitCheck() {
           </div>
         </div>
       </form>
+      <footer className="photo-credits">
+        Sample photos: <a href="https://commons.wikimedia.org/wiki/File:Man_wearing_green_shirt-jacket,_blue_jeans_and_desert_boots_01.jpg">May Lee</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, cropped and resized) and <a href="https://commons.wikimedia.org/wiki/File:Brisbane,_winter_female_street_fashion_in_2019;_t-shirt,_shorts_and_boots.jpg">Chris Olszewski</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, resized).
+      </footer>
     </main>
   );
 }
