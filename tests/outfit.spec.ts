@@ -25,6 +25,23 @@ test("walks through a photo preview and a labeled example verdict without an upl
   expect(requests).toEqual([]);
 });
 
+test("keeps the photo and occasion controls side by side on desktop without breaking narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const photo = page.getByRole("region", { name: "01 Your outfit" });
+  const occasion = page.getByRole("group", { name: "02 Where are you going?" });
+  const photoBox = await photo.boundingBox();
+  const occasionBox = await occasion.boundingBox();
+  expect(photoBox).not.toBeNull();
+  expect(occasionBox).not.toBeNull();
+  expect(occasionBox!.x).toBeGreaterThanOrEqual(photoBox!.x + photoBox!.width);
+  for (const width of [1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(page.getByRole("button", { name: "See example verdict" })).toBeVisible();
+  }
+});
+
 test("removes the selected photo without asking for advice", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Choose photo", { exact: true }).setInputFiles({

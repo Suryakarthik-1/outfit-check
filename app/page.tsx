@@ -15,7 +15,6 @@ export default function OutfitCheck() {
   const [showResult, setShowResult] = useState(false);
   const [error, setError] = useState("");
 
-
   useEffect(() => {
     if (!photo) return;
     const url = URL.createObjectURL(photo);
@@ -58,46 +57,61 @@ export default function OutfitCheck() {
 
   return (
     <main>
-      <header className="brand"><span>OUTFIT CHECK</span><span className="stamp">Early preview</span></header>
-      <h1>Does this outfit work?</h1>
-      <p className="intro">A second opinion before you head out.</p>
-      <p className="notice" id="preview-notice">This preview shows sample advice, not AI analysis. Your photo stays on this device.</p>
+      <header className="brand">
+        <span className="wordmark"><span className="brand-mark" aria-hidden="true">O</span> Outfit Check</span>
+        <span className="stamp">Early preview</span>
+      </header>
+      <div className="intro" data-enter>
+        <h1>Does this outfit <em>work?</em></h1>
+        <p>A second opinion before you head out.</p>
+      </div>
 
-      <form onSubmit={submit}>
-        <section className="step" aria-labelledby="photo-title">
-          <h2 id="photo-title"><span>01</span> Your outfit</h2>
-          {preview ? <img className="photo" src={preview} alt="Your selected outfit" onError={() => {
-            setPhoto(null); setPreview(null); setShowResult(false);
-            setError("This image couldn't be opened. Try a JPEG or PNG.");
-          }} /> : <p className="photo-empty">A full-length photo works best. Include your shoes if you can.</p>}
+      <form className="workspace" onSubmit={submit}>
+        <section className="photo-panel" aria-labelledby="photo-title">
+          <h2 id="photo-title"><span className="step-number">01</span> Your outfit</h2>
+          <div className={`viewfinder${preview ? " has-photo" : ""}`}>
+            {preview ? <img className="photo" src={preview} alt="Your selected outfit" onError={() => {
+              clearPhoto();
+              setError("This image couldn't be opened. Try a JPEG or PNG.");
+            }} /> : <div className="photo-empty">
+              <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <path d="M17 7H8v9m23-9h9v9M8 32v9h9m23-9v9h-9M24 15v18m-9-9h18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <strong>Frame your full outfit</strong>
+              <p>Include your shoes if you can.</p>
+            </div>}
+          </div>
           <div className="photo-actions">
             <label className="picker"><input className="visually-hidden" type="file" accept="image/*" onChange={(e) => { select(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />Choose photo</label>
             <label className="picker"><input className="visually-hidden" type="file" accept="image/*" capture="environment" onChange={(e) => { select(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />Use camera</label>
-            {preview && <button type="button" onClick={clearPhoto}>Remove photo</button>}
+            {preview && <button className="secondary" type="button" onClick={clearPhoto}>Remove photo</button>}
           </div>
           {error && <p role="alert" className="error">{error}</p>}
         </section>
-        <fieldset className="step">
-          <legend><span>02</span> Where are you going?</legend>
-          <div className="occasions">
-            <label><input type="radio" name="occasion" checked={occasion === "date"} onChange={() => { setOccasion("date"); setShowResult(false); }} />Date</label>
-            <label><input type="radio" name="occasion" checked={occasion === "night"} onChange={() => { setOccasion("night"); setShowResult(false); }} />Casual night out</label>
-          </div>
-          <label className="detail">Venue detail (optional)<input type="text" aria-describedby="venue-note" placeholder="e.g. coffee shop" maxLength={120} value={detail} onChange={(e) => { setDetail(e.target.value); setShowResult(false); }} /></label>
-          <p id="venue-note" className="venue-note">Venue details don't affect the example verdict.</p>
-        </fieldset>
-        <button className="primary" aria-describedby="preview-notice" disabled={!preview}>See example verdict</button>
-      </form>
+        <div className="occasion-panel">
+          <fieldset>
+            <legend><span className="step-number">02</span> Where are you going?</legend>
+            <div className="occasions">
+              <label><input type="radio" name="occasion" checked={occasion === "date"} onChange={() => { setOccasion("date"); setShowResult(false); }} />Date</label>
+              <label><input type="radio" name="occasion" checked={occasion === "night"} onChange={() => { setOccasion("night"); setShowResult(false); }} />Casual night out</label>
+            </div>
+            <label className="detail">Venue detail (optional)<input type="text" aria-describedby="venue-note" placeholder="e.g. coffee shop" maxLength={120} value={detail} onChange={(e) => { setDetail(e.target.value); setShowResult(false); }} /></label>
+            <p id="venue-note" className="venue-note">Venue details don't affect the example verdict.</p>
+          </fieldset>
+          <button className="primary" aria-describedby="preview-notice" disabled={!preview}>See example verdict <span aria-hidden="true">↗</span></button>
+          <p className="notice" id="preview-notice">Sample advice only. Your photo stays on this device and is not analyzed.</p>
 
-      <div aria-live="polite" aria-atomic="true">
-        {showResult && <section className="result" aria-labelledby="result-title">
-          <p className="eyebrow">Example only · Your photo was not analyzed</p>
-          <h2 id="result-title">{result.title}</h2>
-          <p>{result.reason}</p>
-          {"change" in result && <p><strong>{result.change}</strong></p>}
-          <button className="secondary" onClick={reset}>Start over</button>
-        </section>}
-      </div>
+          <div aria-live="polite" aria-atomic="true">
+            {showResult && <section className="result" aria-labelledby="result-title" data-enter>
+              <p className="eyebrow">Example only · Your photo was not analyzed</p>
+              <h2 id="result-title">{result.title}</h2>
+              <p>{result.reason}</p>
+              {"change" in result && <p><strong>{result.change}</strong></p>}
+              <button className="secondary" type="button" onClick={reset}>Start over</button>
+            </section>}
+          </div>
+        </div>
+      </form>
     </main>
   );
 }
