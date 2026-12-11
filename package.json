@@ -1,0 +1,35 @@
+{
+  "name": "outfit-check",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "test": "playwright test",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Suryakarthik-1/outfit-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Suryakarthik-1/outfit-check/issues"
+  },
+  "homepage": "https://github.com/Suryakarthik-1/outfit-check#readme",
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "private": true
+}
