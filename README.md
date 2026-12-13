@@ -2,6 +2,10 @@
 
 A mobile outfit check for dates and casual nights out. The goal: one occasion-specific verdict, one reason, and at most one change. The next question is whether another pair of shoes would work better.
 
+![Outfit Check demo: select the bundled overshirt and jeans, choose Casual night out, and view the example verdict](docs/images/outfit-check-demo.gif)
+
+*Demo mode uses a bundled photo and a written verdict. No upload or API key needed.*
+
 ## Current status
 
 The default is an interactive local preview: pick a bundled outfit or your own photo, select an occasion, and see a clearly labeled written example. Demo mode does not send personal photos. There is also an optional local-only OpenAI integration; it is not enabled by default or deployed. Shoe comparison is not implemented yet. Follow [issue #1](https://github.com/Suryakarthik-1/outfit-check/issues/1) for progress.
