@@ -38,6 +38,8 @@ h2, legend { font: 400 clamp(1.25rem, 2.5vw, 1.6rem)/1.25 var(--display); margin
 .photo-empty strong { display: block; color: var(--ink); font-family: var(--display); font-size: 1.18rem; }
 .photo-empty p { margin: .2rem 0 0; font-size: .9rem; }
 .photo { display: block; width: 100%; max-height: 23rem; height: clamp(10rem, 38vw, 23rem); object-fit: contain; }
+.viewfinder.wide-photo { min-height: 0; }
+.wide-photo .photo { height: auto; max-height: min(23rem, 50svh); }
 .photo-actions, .occasions { display: flex; flex-wrap: wrap; gap: .55rem; }
 .photo-actions { margin-top: .65rem; }
 .capture-status { margin-top: .65rem; padding: .55rem .7rem; background: var(--tint); border-radius: .45rem; }

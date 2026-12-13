@@ -99,7 +99,7 @@ export default function OutfitCheck({ live }: { live: boolean }) {
       <form className="workspace" onSubmit={submit}>
         <section className="photo-panel" aria-labelledby="photo-title">
           <h2 id="photo-title"><span className="step-number">01</span> Your outfit</h2>
-          <div className={`viewfinder${imageSrc ? " has-photo" : ""}`}>
+          <div className={`viewfinder${imageSrc ? " has-photo" : ""}${framing === "wide" ? " wide-photo" : ""}`}>
             {imageSrc ? <img key={imageSrc} className="photo" src={imageSrc} alt={sample?.alt ?? "Your selected outfit"}
               onLoad={({ currentTarget: image }) => {
                 if (!sample) setFraming(image.naturalWidth > image.naturalHeight ? "wide" : "tall");
@@ -116,7 +116,7 @@ export default function OutfitCheck({ live }: { live: boolean }) {
           </div>
           {photo && <div className="capture-status" role="status">
             <strong>{framing ? (source === "camera" ? "Camera photo ready" : "Photo ready") : "Opening your photo…"}</strong>
-            {framing && <p>{framing === "wide" ? "If your outfit or shoes are out of frame, hold your phone upright and retake it. You can also keep this photo." : "Check that your outfit and shoes are visible. This preview hasn’t uploaded your photo."}</p>}
+            {framing && <><p>{framing === "wide" ? "A wide photo is fine if it shows your outfit and shoes. If either is cut off, hold your phone upright and retake it." : "Check that your outfit and shoes are visible."}</p><p className="venue-note">Your photo hasn’t been uploaded.</p></>}
           </div>}
           <div className="photo-actions">
             <label className="picker"><input className="visually-hidden" type="file" accept="image/*" onChange={(e) => { select(e.currentTarget.files?.[0], "file"); e.currentTarget.value = ""; }} />Choose photo</label>

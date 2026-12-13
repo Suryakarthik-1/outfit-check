@@ -137,7 +137,12 @@ test("confirms a landscape camera capture, offers a retake, and moves focus to t
   await camera.setInputFiles({ name: "camera.jpg", mimeType: "image/jpeg", buffer: landscape });
   await expect(page.getByText("Camera photo ready")).toBeVisible();
   await expect(page.getByText(/hold your phone upright/i)).toBeVisible();
-  await expect(page.getByRole("img", { name: "Your selected outfit" })).toHaveCSS("object-fit", "contain");
+  const captured = page.getByRole("img", { name: "Your selected outfit" });
+  await expect(captured).toHaveCSS("object-fit", "contain");
+  const box = await captured.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width / box!.height).toBeCloseTo(1936 / 1452, 2);
+  await expect(page.getByText("Your photo hasn’t been uploaded.")).toBeVisible();
   await page.getByRole("button", { name: "Continue to occasion" }).click();
   await expect(page.getByLabel("Date", { exact: true })).toBeFocused();
   await expect(page.getByRole("button", { name: "See example verdict" })).toBeEnabled();
