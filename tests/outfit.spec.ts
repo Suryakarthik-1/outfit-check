@@ -1,6 +1,35 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 
+test("compares a second photo only after separate consent and clears the result when context changes", async ({ page }) => {
+  const payloads: Record<string, unknown>[] = [];
+  await page.route("**/api/outfit-check", async (route) => {
+    const body = route.request().postDataJSON();
+    payloads.push(body);
+    await route.fulfill({ json: body.mode === "shoes"
+      ? { verdict: "cannot_compare", currentVisible: false, candidateVisible: true, reason: "The current shoes are out of frame." }
+      : { verdict: "works", reason: "The overshirt suits a casual date.", change: null } });
+  });
+  await page.goto("/");
+  await page.getByLabel("Choose photo", { exact: true }).setInputFiles("public/examples/overshirt.webp");
+  await page.getByRole("checkbox", { name: "I agree to send this preview to OpenAI" }).check();
+  await page.getByRole("button", { name: "Analyze outfit with AI" }).click();
+  await page.getByRole("button", { name: "Compare another pair" }).click();
+  await page.getByLabel("Choose shoe photo").setInputFiles("public/examples/boots.webp");
+  const shoe = page.getByRole("img", { name: "Candidate shoe photo that will be sent" });
+  await expect(shoe).toBeVisible();
+  const compare = page.getByRole("button", { name: "Compare shoes with AI" });
+  await expect(compare).toBeDisabled();
+  expect(payloads).toHaveLength(1);
+  await page.getByRole("checkbox", { name: "I agree to send both previews to OpenAI" }).check();
+  await compare.click();
+  await expect(page.getByRole("heading", { name: "Can’t compare from these photos" })).toBeVisible();
+  expect(payloads[1]).toMatchObject({ mode: "shoes", consent: true, image: payloads[0].image, candidate: await shoe.getAttribute("src") });
+  await page.getByLabel("Venue detail (optional)").fill("Rooftop bar");
+  await expect(shoe).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Can’t compare from these photos" })).toHaveCount(0);
+});
+
 test("shows the crop, asks for consent, and submits only the prepared pixels", async ({ page }) => {
   const submissions: { consent: boolean; image: string; detail: string }[] = [];
   await page.route("**/api/outfit-check", async (route) => {
@@ -96,6 +125,8 @@ test("tries two bundled outfit examples without selecting or uploading a persona
   await page.getByLabel("Casual night out", { exact: true }).check();
   await page.getByRole("button", { name: "See example verdict" }).click();
   await expect(page.getByText(/black boots add structure/i)).toBeVisible();
+  await page.getByText("Try a shoe comparison example").click();
+  await expect(page.getByRole("heading", { name: "Keep the black boots" })).toBeVisible();
 });
 
 test("removes the selected photo without asking for advice", async ({ page }) => {

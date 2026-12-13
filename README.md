@@ -8,7 +8,7 @@ A mobile outfit check for dates and casual nights out. The goal: one occasion-sp
 
 ## Current status
 
-The default is an interactive local preview: pick a bundled outfit or your own photo, select an occasion, and see a clearly labeled written example. Demo mode does not send personal photos. There is also an optional local-only OpenAI integration; it is not enabled by default or deployed. Shoe comparison is not implemented yet. Follow [issue #1](https://github.com/Suryakarthik-1/outfit-check/issues/1) for progress.
+The local MVP supports outfit verdicts and shoe comparisons. The no-key demo uses written examples and does not send personal photos. The optional OpenAI integration is off by default and available only through the loopback development launcher. There is no hosted pilot yet. Follow [issue #1](https://github.com/Suryakarthik-1/outfit-check/issues/1) for progress.
 
 ## Screenshots
 
@@ -25,9 +25,10 @@ The screenshots were captured from the running app with the credited sample phot
 ## How it works
 
 1. **Choose an outfit.** Take a photo, pick one from your device, or use a bundled sample. Pick **Date** or **Casual night out** and optionally add a short venue detail.
-2. **Try the demo without a key.** Select **See example verdict**. The bundled photos have their own written advice; a personal photo only shows a generic example and is never analyzed in demo mode.
+2. **Try the demo without a key.** Pick a bundled outfit, select **See example verdict**, and expand **Try a shoe comparison example**. A personal photo only shows a generic example and is never analyzed in demo mode.
 3. **Review what will be sent in local AI mode.** The browser crops and re-encodes the image as a JPEG without the original metadata. You see the prepared crop and must consent before it, the occasion, and any venue detail go to the local server. Editing those inputs requires fresh consent.
 4. **Get one verdict.** The Next.js route validates the image and sends it to the OpenAI Responses API. The app checks the structured reply and displays **Works**, **One change to try**, or **Can’t tell from this photo**. It shows an error rather than replacing a failed AI response with sample advice.
+5. **Compare another pair.** After a live outfit verdict, select **Compare another pair**, choose a shoe photo, and review both previews. The comparison requires separate consent and returns **Swap**, **Keep**, **Both work**, or **Can’t compare**. It’s styling advice, not a try-on or assessment of fit.
 
 ## Sample photo credits
 
@@ -66,3 +67,10 @@ The app uses the [OpenAI Responses API](https://developers.openai.com/api/docs/g
 - No real-photo AI processing until provider terms and the disclosure are verified. Before any external processing, show exactly what is sent and allow face exclusion.
 - Pilot target: 10 real outings from at least 5 testers; continue if specific advice helps at least 7 decisions.
 - Do not attach personal photos or credentials to this public repository or its issues.
+
+## Before inviting pilot testers
+
+- [ ] Confirm the OpenAI project’s data-sharing, training, and retention settings. Run both live flows using photos you have permission to submit. Include dim lighting, cropped-out shoes, and one outfit for two settings. Check for invented details, comments about bodies, and unsupported rankings.
+- [ ] Add and verify a hosted access gate for the page and API, HTTPS, and a deployment-level usage cap before enabling any hosted live mode. Verify that logs, error reporting, and caches do not capture photos or replies.
+- [ ] Test capture, cropping, consent, retry, and reset on real iOS Safari and Android Chrome. The shipped tests exercise Chromium and mocked provider responses; they are not real-device or real-provider verification.
+- [ ] Run the private pilot: at least five testers and ten real outings. Record non-photo feedback and continue only if at least seven outings received useful, specific advice. Treat unprompted repeat use as a separate signal.

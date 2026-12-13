@@ -62,6 +62,29 @@ test("the running Next route rejects browser requests from another origin", asyn
   expect(invalid.headers()["cache-control"]).toBe("no-store");
 });
 
+test("compares two labeled images and refuses to rank shoes when visibility is insufficient", async () => {
+  const input = await body();
+  const request = () => makeRequest({ ...input, mode: "shoes", candidate: input.image });
+  const unclear = { verdict: "cannot_compare", currentVisible: false, candidateVisible: true, reason: "The current shoes are out of frame." };
+  const result = await analyzeRequest(request(), config, async (_, init) => {
+    const sent = JSON.parse(String(init?.body));
+    const content = sent.input[0].content;
+    expect(sent.store).toBe(false);
+    expect(sent.text.format.name).toBe("shoe_verdict");
+    expect(content.map((item: { type: string }) => item.type)).toEqual(["input_text", "input_image", "input_text", "input_image"]);
+    expect(content[2].text).toMatch(/candidate/i);
+    return response(unclear);
+  });
+  expect(await result.json()).toEqual(unclear);
+  for (const verdict of ["swap", "keep", "both_work"]) {
+    const visible = { ...unclear, currentVisible: true, verdict, reason: "Both pairs are visible and differ in formality." };
+    expect(await (await analyzeRequest(request(), config, async () => response(visible))).json()).toEqual(visible);
+  }
+  expect((await analyzeRequest(request(), config, async () => response({ ...unclear, verdict: "swap" }))).status).toBe(502);
+  const never = async () => { throw new Error("provider must not be called"); };
+  expect((await analyzeRequest(makeRequest({ ...input, mode: "shoes", candidate: "not-a-photo" }), config, never)).status).toBe(400);
+});
+
 test("does not turn provider errors or invalid output into sample advice", async () => {
   const input = await body();
   expect((await analyzeRequest(makeRequest(input), config, async () => new Response(null, { status: 429 }))).status).toBe(502);

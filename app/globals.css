@@ -71,6 +71,13 @@ input[type="radio"] { margin: 0; accent-color: var(--accent); }
 .consent { display: flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .45rem; font-size: .9rem; }
 .consent input { accent-color: var(--accent); }
 .live-panel a { color: var(--accent); }
+.comparison-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.comparison-images figure { margin: 0; }
+.comparison-images figcaption { color: var(--muted); font-size: .85rem; }
+.shoe-example { margin-top: .65rem; }
+.shoe-example summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+.shoe-example figure { margin: .5rem 0; }
+.shoe-example figcaption { color: var(--muted); font-size: .85rem; }
 .result { margin-top: 1rem; padding: .95rem; border-radius: .55rem; background: var(--tint); }
 .result h2 { margin-bottom: .35rem; }
 .eyebrow { color: var(--accent); font-size: .79rem; font-weight: 700; margin: 0 0 .45rem; }

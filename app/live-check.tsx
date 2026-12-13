@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { parseVerdict, type Verdict } from "./analysis-contract";
 import { preparePhoto } from "./prepare-photo";
+import ShoeCheck from "./shoe-check";
 
 const titles = { works: "Works for the occasion", adjust: "One change to try", unclear: "Can't tell from this photo" };
 
@@ -14,6 +15,7 @@ export default function LiveCheck({ photo, occasion, detail, version, onAnalyze,
   const [accepted, setAccepted] = useState<{ image: string; version: number } | null>(null);
   const [attempt, setAttempt] = useState<typeof accepted>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [comparing, setComparing] = useState(false);
   const [error, setError] = useState("");
   const [pendingVersion, setPendingVersion] = useState<number | null>(null);
   const active = useRef<AbortController | null>(null);
@@ -45,6 +47,7 @@ export default function LiveCheck({ photo, occasion, detail, version, onAnalyze,
     onAnalyze();
     setPendingVersion(version);
     setVerdict(null);
+    setComparing(false);
     setError("");
     try {
       const response = await fetch("/api/outfit-check", {
@@ -87,5 +90,8 @@ export default function LiveCheck({ photo, occasion, detail, version, onAnalyze,
         <button className="secondary" type="button" onClick={onReset}>Start over</button>
       </section>}
     </div>
+    {current && verdict && image && (comparing
+      ? <ShoeCheck outfit={image} occasion={occasion} detail={detail} onClose={() => setComparing(false)} />
+      : <button className="secondary" type="button" onClick={() => setComparing(true)}>Compare another pair</button>)}
   </section>;
 }

@@ -75,6 +75,7 @@ export default function OutfitCheck({ live }: { live: boolean }) {
 
   const imageSrc = sample?.src ?? preview;
   const result = (sample ?? examples)[occasion];
+  const alternate = sample === samples[0] ? samples[1] : samples[0];
 
   return (
     <main>
@@ -144,6 +145,16 @@ export default function OutfitCheck({ live }: { live: boolean }) {
               <button className="secondary" type="button" onClick={reset}>Start over</button>
             </section>}
           </div>
+          {showResult && sample && <details className="result shoe-example">
+            <summary>Try a shoe comparison example</summary>
+            <figure>
+              <img className="crop-preview" src={alternate.src} alt={alternate.alt} />
+              <figcaption>Candidate: {sample === samples[0] ? "black boots" : "tan desert boots"} shown in the other sample outfit.</figcaption>
+            </figure>
+            <p className="eyebrow">Written example · No AI analysis</p>
+            <h2>{occasion === "date" ? "Both pairs can work" : sample === samples[0] ? "Swap to the black boots" : "Keep the black boots"}</h2>
+            <p>{occasion === "date" ? "The tan boots feel more relaxed; the black boots add contrast. Either can work for an informal date." : "The black boots make the outfit feel sharper for an evening venue, while the tan pair reads more casual."}</p>
+          </details>}
         </div>
       </form>
       <footer className="photo-credits">
