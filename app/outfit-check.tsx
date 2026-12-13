@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import LiveCheck from "./live-check";
 
@@ -35,6 +35,10 @@ export default function OutfitCheck({ live }: { live: boolean }) {
   const [showResult, setShowResult] = useState(false);
   const [error, setError] = useState("");
   const [inputVersion, setInputVersion] = useState(0);
+  const [source, setSource] = useState<"camera" | "file" | null>(null);
+  const [framing, setFraming] = useState<"wide" | "tall" | null>(null);
+  const dateChoice = useRef<HTMLInputElement>(null);
+  const nightChoice = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!photo) return;
@@ -43,7 +47,7 @@ export default function OutfitCheck({ live }: { live: boolean }) {
     return () => URL.revokeObjectURL(url);
   }, [photo]);
 
-  function select(file: File | undefined) {
+  function select(file: File | undefined, source: "camera" | "file") {
     if (!file) return;
     clearPhoto();
     if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
@@ -51,17 +55,20 @@ export default function OutfitCheck({ live }: { live: boolean }) {
       return;
     }
     setPhoto(file);
+    setSource(source);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (imageSrc) setShowResult(true);
+    if (ready) setShowResult(true);
   }
 
   function clearPhoto() {
     setInputVersion((version) => version + 1);
     setPhoto(null);
     setPreview(null);
+    setSource(null);
+    setFraming(null);
     setSample(null);
     setShowResult(false);
     setError("");
@@ -74,6 +81,7 @@ export default function OutfitCheck({ live }: { live: boolean }) {
   }
 
   const imageSrc = sample?.src ?? preview;
+  const ready = Boolean(sample || framing);
   const result = (sample ?? examples)[occasion];
   const alternate = sample === samples[0] ? samples[1] : samples[0];
 
@@ -92,22 +100,30 @@ export default function OutfitCheck({ live }: { live: boolean }) {
         <section className="photo-panel" aria-labelledby="photo-title">
           <h2 id="photo-title"><span className="step-number">01</span> Your outfit</h2>
           <div className={`viewfinder${imageSrc ? " has-photo" : ""}`}>
-            {imageSrc ? <img className="photo" src={imageSrc} alt={sample?.alt ?? "Your selected outfit"} onError={() => {
+            {imageSrc ? <img key={imageSrc} className="photo" src={imageSrc} alt={sample?.alt ?? "Your selected outfit"}
+              onLoad={({ currentTarget: image }) => {
+                if (!sample) setFraming(image.naturalWidth > image.naturalHeight ? "wide" : "tall");
+              }} onError={() => {
               clearPhoto();
-              setError("This image couldn't be opened. Try a JPEG or PNG.");
+              setError("This image couldn't be opened. Retake it or choose a JPEG or PNG.");
             }} /> : <div className="photo-empty">
               <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
                 <path d="M17 7H8v9m23-9h9v9M8 32v9h9m23-9v9h-9M24 15v18m-9-9h18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <strong>Frame your full outfit</strong>
-              <p>Include your shoes if you can.</p>
+              <p>Hold your phone upright and include your shoes if you can.</p>
             </div>}
           </div>
+          {photo && <div className="capture-status" role="status">
+            <strong>{framing ? (source === "camera" ? "Camera photo ready" : "Photo ready") : "Opening your photo…"}</strong>
+            {framing && <p>{framing === "wide" ? "If your outfit or shoes are out of frame, hold your phone upright and retake it. You can also keep this photo." : "Check that your outfit and shoes are visible. This preview hasn’t uploaded your photo."}</p>}
+          </div>}
           <div className="photo-actions">
-            <label className="picker"><input className="visually-hidden" type="file" accept="image/*" onChange={(e) => { select(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />Choose photo</label>
-            <label className="picker"><input className="visually-hidden" type="file" accept="image/*" capture="environment" onChange={(e) => { select(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />Use camera</label>
+            <label className="picker"><input className="visually-hidden" type="file" accept="image/*" onChange={(e) => { select(e.currentTarget.files?.[0], "file"); e.currentTarget.value = ""; }} />Choose photo</label>
+            <label className="picker"><input className="visually-hidden" type="file" accept="image/*" capture="environment" onChange={(e) => { select(e.currentTarget.files?.[0], "camera"); e.currentTarget.value = ""; }} />{source === "camera" && framing ? "Retake photo" : "Use camera"}</label>
             {imageSrc && <button className="secondary" type="button" onClick={clearPhoto}>Remove photo</button>}
           </div>
+          {photo && framing && <button className="primary" type="button" onClick={() => (occasion === "date" ? dateChoice : nightChoice).current?.focus()}>Continue to occasion <span aria-hidden="true">↗</span></button>}
           <div className="samples" role="group" aria-labelledby="samples-title">
             <p id="samples-title">Or try a sample outfit</p>
             <div className="sample-options">
@@ -125,16 +141,16 @@ export default function OutfitCheck({ live }: { live: boolean }) {
           <fieldset>
             <legend><span className="step-number">02</span> Where are you going?</legend>
             <div className="occasions">
-              <label><input type="radio" name="occasion" checked={occasion === "date"} onChange={() => { setOccasion("date"); setShowResult(false); setInputVersion((version) => version + 1); }} />Date</label>
-              <label><input type="radio" name="occasion" checked={occasion === "night"} onChange={() => { setOccasion("night"); setShowResult(false); setInputVersion((version) => version + 1); }} />Casual night out</label>
+              <label><input ref={dateChoice} type="radio" name="occasion" checked={occasion === "date"} onChange={() => { setOccasion("date"); setShowResult(false); setInputVersion((version) => version + 1); }} />Date</label>
+              <label><input ref={nightChoice} type="radio" name="occasion" checked={occasion === "night"} onChange={() => { setOccasion("night"); setShowResult(false); setInputVersion((version) => version + 1); }} />Casual night out</label>
             </div>
             <label className="detail">Venue detail (optional)<input type="text" aria-describedby="venue-note" placeholder="e.g. coffee shop" maxLength={120} value={detail} onChange={(e) => { setDetail(e.target.value); setShowResult(false); setInputVersion((version) => version + 1); }} /></label>
             <p id="venue-note" className="venue-note">{live ? "Used for live advice only. Keep personal details out." : "Venue details don’t affect the example verdict."}</p>
           </fieldset>
-          <button className="primary" aria-describedby="preview-notice" disabled={!imageSrc}>See example verdict <span aria-hidden="true">↗</span></button>
+          <button className="primary" aria-describedby="preview-notice" disabled={!ready}>See example verdict <span aria-hidden="true">↗</span></button>
           <p className="notice" id="preview-notice">The example doesn’t upload or analyze your photo.</p>
 
-          {live && photo && <LiveCheck photo={photo} occasion={occasion} detail={detail} version={inputVersion} onAnalyze={() => setShowResult(false)} onReset={reset} />}
+          {live && photo && framing && <LiveCheck photo={photo} occasion={occasion} detail={detail} version={inputVersion} onAnalyze={() => setShowResult(false)} onReset={reset} />}
 
           <div aria-live="polite" aria-atomic="true">
             {showResult && <section className="result" aria-labelledby="result-title" data-enter>

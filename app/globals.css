@@ -40,6 +40,8 @@ h2, legend { font: 400 clamp(1.25rem, 2.5vw, 1.6rem)/1.25 var(--display); margin
 .photo { display: block; width: 100%; max-height: 23rem; height: clamp(10rem, 38vw, 23rem); object-fit: contain; }
 .photo-actions, .occasions { display: flex; flex-wrap: wrap; gap: .55rem; }
 .photo-actions { margin-top: .65rem; }
+.capture-status { margin-top: .65rem; padding: .55rem .7rem; background: var(--tint); border-radius: .45rem; }
+.capture-status p { color: var(--muted); margin: .15rem 0 0; font-size: .85rem; }
 .photo-actions .picker { flex: 1 0 auto; }
 .samples { margin-top: 1rem; }
 .samples p { color: var(--muted); font-size: .85rem; margin-bottom: .4rem; }

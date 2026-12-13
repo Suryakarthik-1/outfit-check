@@ -129,6 +129,27 @@ test("tries two bundled outfit examples without selecting or uploading a persona
   await expect(page.getByRole("heading", { name: "Keep the black boots" })).toBeVisible();
 });
 
+test("confirms a landscape camera capture, offers a retake, and moves focus to the occasion", async ({ page }) => {
+  await page.goto("/");
+  const camera = page.getByLabel("Use camera", { exact: true });
+  await expect(camera).toHaveAttribute("capture", "environment");
+  const landscape = await sharp({ create: { width: 1936, height: 1452, channels: 3, background: "#a16c40" } }).jpeg().toBuffer();
+  await camera.setInputFiles({ name: "camera.jpg", mimeType: "image/jpeg", buffer: landscape });
+  await expect(page.getByText("Camera photo ready")).toBeVisible();
+  await expect(page.getByText(/hold your phone upright/i)).toBeVisible();
+  await expect(page.getByRole("img", { name: "Your selected outfit" })).toHaveCSS("object-fit", "contain");
+  await page.getByRole("button", { name: "Continue to occasion" }).click();
+  await expect(page.getByLabel("Date", { exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "See example verdict" })).toBeEnabled();
+  const portrait = await sharp({ create: { width: 60, height: 100, channels: 3, background: "#a16c40" } }).jpeg().toBuffer();
+  await page.getByLabel("Retake photo", { exact: true }).setInputFiles({ name: "portrait.jpg", mimeType: "image/jpeg", buffer: portrait });
+  await expect(page.getByText("Camera photo ready")).toBeVisible();
+  await expect(page.getByText(/hold your phone upright/i)).toHaveCount(0);
+  await page.getByLabel("Retake photo", { exact: true }).setInputFiles({ name: "broken.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a jpeg") });
+  await expect(page.getByRole("region", { name: "01 Your outfit" }).getByRole("alert")).toHaveText("This image couldn't be opened. Retake it or choose a JPEG or PNG.");
+  await expect(page.getByRole("button", { name: "See example verdict" })).toBeDisabled();
+});
+
 test("removes the selected photo without asking for advice", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Choose photo", { exact: true }).setInputFiles({
