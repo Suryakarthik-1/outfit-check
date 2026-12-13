@@ -6,6 +6,25 @@ A mobile outfit check for dates and casual nights out. The goal: one occasion-sp
 
 The default is an interactive local preview: pick a bundled outfit or your own photo, select an occasion, and see a clearly labeled written example. Demo mode does not send personal photos. There is also an optional local-only OpenAI integration; it is not enabled by default or deployed. Shoe comparison is not implemented yet. Follow [issue #1](https://github.com/Suryakarthik-1/outfit-check/issues/1) for progress.
 
+## Screenshots
+
+**Desktop · written example verdict using a bundled outfit**
+
+![Outfit Check showing the bundled tee-and-boots outfit and an example date verdict side by side](docs/images/desktop-demo.png)
+
+| Mobile example verdict | Local AI crop and consent |
+| --- | --- |
+| ![Mobile night-out verdict for the bundled overshirt and jeans outfit](docs/images/mobile-verdict.png) | ![Photo crop slider, the exact preview, the OpenAI disclosure, and an unchecked consent box](docs/images/crop-and-consent.png) |
+
+The screenshots were captured from the running app with the credited sample photos. The AI screenshot shows what happens **before** submission; no provider was called.
+
+## How it works
+
+1. **Choose an outfit.** Take a photo, pick one from your device, or use a bundled sample. Pick **Date** or **Casual night out** and optionally add a short venue detail.
+2. **Try the demo without a key.** Select **See example verdict**. The bundled photos have their own written advice; a personal photo only shows a generic example and is never analyzed in demo mode.
+3. **Review what will be sent in local AI mode.** The browser crops and re-encodes the image as a JPEG without the original metadata. You see the prepared crop and must consent before it, the occasion, and any venue detail go to the local server. Editing those inputs requires fresh consent.
+4. **Get one verdict.** The Next.js route validates the image and sends it to the OpenAI Responses API. The app checks the structured reply and displays **Works**, **One change to try**, or **Can’t tell from this photo**. It shows an error rather than replacing a failed AI response with sample advice.
+
 ## Sample photo credits
 
 - [`overshirt.webp`](public/examples/overshirt.webp): [Man wearing green shirt-jacket, blue jeans and desert boots 01](https://commons.wikimedia.org/wiki/File:Man_wearing_green_shirt-jacket,_blue_jeans_and_desert_boots_01.jpg) by May Lee, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Cropped to remove the face, resized, and re-encoded. The derivative is under the same license.
